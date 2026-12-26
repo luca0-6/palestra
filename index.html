@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no,date=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self';object-src 'none';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self' https://script.google.com https://script.googleusercontent.com;object-src 'none';base-uri 'none';form-action 'none'">
 <meta name="robots" content="noindex">
 <title>Palestra</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -97,6 +97,11 @@
 <div class="row"><button id="x-ok">Importa il testo</button><button id="x-fb">Scegli il file</button></div>
 <input type="file" id="x-f" accept=".json,application/json,text/plain" hidden>
 </div>
+<div id="w-box">
+<label class="lab" for="w-u" id="w-l"></label>
+<div class="row" id="w-new"><input id="w-u" placeholder="https://script.google.com/…" autocapitalize="off" autocomplete="off" spellcheck="false"><button id="w-ok">Collega il widget</button></div>
+<div class="row" id="w-on"><button id="w-now">Aggiorna ora</button><button id="w-off">Scollega</button></div>
+</div>
 <label class="lab" for="x-g">Allenamenti che vuoi fare ogni settimana</label>
 <select id="x-g"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
 </div>
@@ -123,6 +128,7 @@
 </nav>
 <script src="esercizi.js"></script>
 <script src="dati.js"></script>
+<script src="ponte.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

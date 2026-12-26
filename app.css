@@ -170,3 +170,5 @@ details.opt summary{min-height:44px;display:flex;align-items:center;font-weight:
 #rest.late{background:var(--acc);color:#16181b;border-color:var(--acc)}
 #rest.late button{border-color:#16181b}
 #tabs button{font-size:13px;padding:0}
+#w-box{border-top:1px solid var(--line);margin-top:12px}
+#w-u{flex:1 1 180px;height:46px;padding:0 12px;background:var(--bg)}

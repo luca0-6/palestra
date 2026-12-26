@@ -23,6 +23,17 @@ Serve un indirizzo `https`. Con GitHub Pages è gratis:
 
 Non caricare mai su GitHub il file con i tuoi dati.
 
+## Collegare il widget
+
+Il widget legge un foglio Google. L'app può aggiornarlo da sola:
+
+1. Scegli l'account Google che ospiterà lo script. Se non è il proprietario del foglio, condividi il foglio con quell'account come **Editor**.
+2. Con quell'account apri `https://script.google.com/create`, cancella ciò che c'è e incolla `ponte-google.gs`. Al posto di `ID_DEL_FOGLIO` metti l'ID del foglio, poi salva.
+3. **Esegui il deployment > Nuovo deployment**, tipo **App web**. Esegui come: **Me**. Chi ha accesso: **Chiunque**.
+4. Autorizza, copia l'indirizzo che finisce con `/exec` e incollalo nell'app: **Diario > I tuoi dati**.
+
+L'indirizzo permette di leggere e modificare le presenze del foglio: non pubblicarlo.
+
 ## File
 
 | File | Contenuto |
@@ -32,7 +43,8 @@ Non caricare mai su GitHub il file con i tuoi dati.
 | `app.js` | comportamento dell'app |
 | `dati.js` | salvataggio, importazione e copie |
 | `esercizi.js` | esercizi, animazioni e scheda di partenza |
+| `ponte.js`, `ponte-google.gs` | collegamento facoltativo con il widget |
 | `sw.js` | uso senza rete |
 | `manifest.webmanifest`, `icone/`, `font/` | nome, icone e caratteri |
 
-Quando pubblichi una modifica, cambia anche `VERSIONE` in `sw.js` (per esempio `palestra-2`), altrimenti il telefono continua a usare la versione vecchia.
+Quando pubblichi una modifica, cambia anche `VERSIONE` in `sw.js` (per esempio `palestra-3`), altrimenti il telefono continua a usare la versione vecchia.

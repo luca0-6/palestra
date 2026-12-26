@@ -1,5 +1,5 @@
 (() => {
-const { GIORNI, FRONT, SIDE, BODY, ACC, L, C } = window.ESERCIZI, D = window.DATI;
+const { GIORNI, FRONT, SIDE, BODY, ACC, L, C } = window.ESERCIZI, D = window.DATI, W = window.PONTE;
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (k, o) => D.giorno(k).toLocaleDateString('it-IT', o), LUNGA = { weekday: 'long', day: 'numeric', month: 'long' }, CORTA = { day: 'numeric', month: 'short' };
@@ -18,7 +18,7 @@ $('un').onclick = () => { $('msg').hidden = true; if (avvisoF) avvisoF(); };
 const scrive = e => e.target.matches && e.target.matches('input,textarea');
 addEventListener('focusin', e => { if (scrive(e)) document.body.classList.add('typing'); });
 addEventListener('focusout', () => document.body.classList.remove('typing'));
-const salva = () => { if (!D.salva()) avviso('Il telefono non riesce a salvare i dati. Esporta subito una copia dal Diario.', null, '', true); };
+const salva = () => { W.presto(); if (!D.salva()) avviso('Il telefono non riesce a salvare i dati. Esporta subito una copia dal Diario.', null, '', true); };
 
 /* ---------- Allenamento: animazione ---------- */
 const PERIODO = 3.6, RIP = 6, DURATA = PERIODO * RIP;
@@ -268,6 +268,7 @@ function diario() {
   $('t-bkt').textContent = c ? `L'ultima copia dei dati è del ${fmt(D.iso(new Date(c)), { day: 'numeric', month: 'long' })}.` : 'Non hai ancora salvato una copia dei tuoi dati.';
   $('x-dove').textContent = (D.ok ? 'Presenze e kg sono salvati solo su questo dispositivo, dentro l\'app. Se la elimini o cambi telefono ti serve una copia.' : 'Questo browser non conserva i dati.') + (c ? ` Ultima copia: ${fmt(D.iso(new Date(c)), { day: 'numeric', month: 'long', year: 'numeric' })}.` : '');
   $('x-g').value = meta;
+  widget();
 }
 const vai = k => { sel = k; const d = D.giorno(k); mese = new Date(d.getFullYear(), d.getMonth(), 1); diario(); };
 const segna = (k, g) => { D.st.sess[k] = { g, m: k === D.oggi() ? D.momento() : null, u: Date.now(), auto: false, s: {} }; salva(); };
@@ -285,6 +286,29 @@ el2('mp').onclick = () => { mese = new Date(mese.getFullYear(), mese.getMonth() 
 el2('mn').onclick = () => { mese = new Date(mese.getFullYear(), mese.getMonth() + 1, 1); diario(); };
 $('x-g').onchange = e => { D.st.meta = +e.target.value; salva(); diario(); };
 
+/* ---------- Widget ---------- */
+const PROBLEMI = {
+  rete: 'Senza rete: si aggiorna da solo appena torna.',
+  bloccato: 'Google non risponde. Se succede sempre, nella distribuzione scegli "Chi ha accesso: Chiunque".',
+  accesso: 'Google chiede di accedere: nella distribuzione scegli "Chi ha accesso: Chiunque".',
+  foglio: 'Il primo foglio non ha più la colonna "Data" al suo posto.',
+  script: 'Lo script nel foglio ha dato un errore. Controlla di averlo incollato per intero.'
+};
+function widget() {
+  const on = !!W.url, n = W.daInviare;
+  $('w-new').hidden = on; $('w-on').hidden = !on;
+  $('w-l').textContent = !on ? 'Widget: incolla l\'indirizzo del collegamento con il foglio Google.'
+    : 'Widget: ' + (PROBLEMI[W.stato] || (W.ora ? `collegato, ultimo scambio ${new Date(W.ora).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : 'collegamento in corso…')) + (n ? ` Da inviare: ${n}.` : '');
+}
+$('w-ok').onclick = async () => {
+  $('w-ok').disabled = true; const ok = await W.collega($('w-u').value); $('w-ok').disabled = false;
+  if (!ok) { avviso('L\'indirizzo deve iniziare con https://script.google.com/ e finire con /exec.'); return; }
+  $('w-u').value = ''; diario(); avviso(W.stato === 'ok' ? 'Widget collegato.' : PROBLEMI[W.stato]);
+};
+$('w-now').onclick = async () => { await W.aggiorna(); avviso(W.stato === 'ok' ? 'Presenze aggiornate.' : PROBLEMI[W.stato]); };
+$('w-off').onclick = () => { W.scollega(); diario(); avviso('Widget scollegato. Le presenze restano nell\'app e nel foglio.'); };
+W.ascolta(cambiato => { if (cambiato && !document.body.classList.contains('typing')) aggiorna(); else widget(); });
+
 /* ---------- Copie ---------- */
 async function copia() {
   const nome = `palestra-${D.oggi()}.json`, f = new File([D.esporta()], nome, { type: 'application/json' }), fatto = () => { D.st.copia = Date.now(); salva(); diario(); };
@@ -296,7 +320,7 @@ async function copia() {
 }
 const importa = t => {
   const r = D.importa(t); if (!r) { avviso('Questo non è una copia valida dei dati della palestra.'); return; }
-  $('x-box').hidden = true; $('x-t').value = ''; aggiorna();
+  $('x-box').hidden = true; $('x-t').value = ''; aggiorna(); W.presto();
   avviso(r.giorni + r.pesi ? `Importati: ${r.giorni} ${r.giorni === 1 ? 'allenamento' : 'allenamenti'} e ${r.pesi} ${r.pesi === 1 ? 'peso' : 'pesi'}.` : 'Non c\'era nulla di nuovo.');
 };
 $('x-save').onclick = $('t-bkb').onclick = copia;
@@ -357,6 +381,8 @@ const risveglio = () => {
   if (D.oggi() !== visto) { visto = D.oggi(); sel = visto; const k = D.corrente(); if (!D.st.sess[k] && vista !== 'vt') scegli(prossimo()); if (!document.body.classList.contains('typing')) aggiorna(); }
   if (fine && fine > Date.now()) sveglio(true);
 };
+const scambio = () => { if (!document.hidden) W.aggiorna(); };
+document.addEventListener('visibilitychange', scambio); addEventListener('online', scambio);
 document.addEventListener('visibilitychange', risveglio); setInterval(risveglio, 60e3);
 addEventListener('storage', e => { if (e.key === D.CHIAVE) { D.carica(); aggiorna(); } });
 
@@ -364,6 +390,7 @@ icona();
 const k0 = D.corrente(); scegli(D.st.sess[k0] && D.st.sess[k0].g ? D.st.sess[k0].g - 1 : prossimo());
 mostra(Object.keys(VISTE).find(v => VISTE[v] === location.hash) || (installata || Object.keys(D.st.sess).length ? 'vt' : 'vd'));
 requestAnimationFrame(ciclo);
+W.aggiorna();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 /* ---------- Uso senza rete e aggiornamenti ---------- */
