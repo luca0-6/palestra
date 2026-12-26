@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no,date=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self';object-src 'none';base-uri 'none';form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Palestra</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone/apple-180.png">
+<link rel="icon" href="icone/icona-192.png">
+<meta name="apple-mobile-web-app-title" content="Palestra">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16181b">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="vt">
+<header class="band"><div class="wrap">
+<h1>Allenamento</h1>
+<p id="t-sub"></p>
+<div class="days" id="days"><button data-d="0">Giorno 1</button><button data-d="1">Giorno 2</button><button data-d="2">Giorno 3</button></div>
+</div></header>
+<div class="band"><div class="wrap player">
+<div class="screen" id="scr">
+<div class="hud"><div><b id="hn"></b><small id="hr"></small></div><em id="hw"></em></div>
+<svg id="st" viewBox="0 0 400 300" role="img" aria-label="Animazione dell'esercizio"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30353c"/><stop offset="1" stop-color="#1a1d21"/></linearGradient></defs><g id="fermo"></g><g id="mosso"></g></svg>
+<div class="noanim" id="noan" hidden>Esercizio aggiunto da te: nessuna animazione.</div>
+<div class="cap" id="cap"></div>
+<div class="bar">
+<button id="prev" aria-label="Esercizio precedente"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 3v12M15 3 6 9l9 6z" fill="#fff" stroke="#fff" stroke-width="2"/></svg></button>
+<button id="play" aria-label="Pausa"><svg id="pi" width="18" height="18" viewBox="0 0 18 18"></svg></button>
+<button id="next" aria-label="Esercizio successivo"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M14 3v12M3 3l9 6-9 6z" fill="#fff" stroke="#fff" stroke-width="2"/></svg></button>
+<div class="prog" id="prog" aria-hidden="true"><span><i id="pf"></i></span></div>
+<span class="time" id="tm">0:00</span>
+<button id="slow" aria-pressed="false">Lento</button>
+</div>
+</div>
+<section class="info">
+<h2 id="nm"></h2>
+<div class="meta" id="meta"></div>
+<div class="panel work" id="work">
+<div id="sets"></div>
+<p class="hint" id="hint"></p>
+<div class="row"><button id="s-add">Aggiungi serie</button><button id="s-next">Prossimo esercizio</button></div>
+<details class="opt"><summary>Serie, ripetizioni e recupero</summary>
+<div class="nums"><label>Serie<input id="o-s" inputmode="numeric" maxlength="2"></label><label>Ripetizioni<input id="o-r" inputmode="numeric" maxlength="3"></label><label>Recupero (s)<input id="o-t" inputmode="numeric" maxlength="3"></label></div></details>
+</div>
+<div id="testi">
+<h3>Il macchinario</h3><p id="mac"></p>
+<h3>Come si fa</h3><ol class="steps" id="steps"></ol>
+<h3>Errori da evitare</h3><ul class="err" id="err"></ul>
+</div>
+<a class="yt" id="yt" href="#" target="_blank" rel="noopener">Guarda un video reale su YouTube</a>
+</section>
+</div></div>
+<section class="band chap"><div class="wrap">
+<div class="ht"><h2 id="ch"></h2><button id="e-go">Modifica</button></div>
+<div class="list" id="list"></div>
+<div id="e-box" hidden>
+<div class="edit" id="e-list"></div>
+<div class="add"><select id="e-sel" aria-label="Esercizio da aggiungere"></select>
+<div class="row"><input id="e-new" maxlength="40" placeholder="Oppure scrivi un nome nuovo" autocomplete="off"><button id="e-add">Aggiungi</button></div>
+<button id="e-reset">Ripristina la scheda originale di questo giorno</button></div>
+</div>
+<p class="note">Le figure sono schematiche: ogni palestra ha modelli leggermente diversi. Alla fine dell'allenamento, 10 minuti di cardio.</p>
+</div></section>
+</main>
+
+<main id="vd" hidden>
+<header class="band"><div class="wrap">
+<h1>Diario</h1>
+<div class="top"><div class="num" id="d-tot">0</div><div><p id="d-lab"></p><button class="main" id="d-go">Segna l'allenamento di oggi</button></div></div>
+<div class="stats"><span><b id="d-sw">0</b><span id="d-goal"></span></span><span><b id="d-sm">0</b>questo mese</span></div>
+</div></header>
+<div class="band"><div class="wrap">
+<div class="tip" id="t-home" hidden><span>Per usarla come app, in Safari tocca Condividi e poi "Aggiungi alla schermata Home". Importa i tuoi dati solo dopo, dentro l'app.</span></div>
+<div class="tip" id="t-bk" hidden><span id="t-bkt"></span><button id="t-bkb">Salva ora</button></div>
+<div class="dm">
+<section>
+<div class="mh"><button id="d-mp" aria-label="Mese precedente">‹</button><h2 id="d-mt"></h2><button id="d-mn" aria-label="Mese successivo">›</button></div>
+<div class="cal" id="d-cal"></div>
+<div class="panel" id="d-ed"></div>
+</section>
+<section>
+<h2>Settimane</h2><div class="wk" id="d-wk"></div>
+<h2>Allenamenti</h2><div id="d-li"></div>
+<div class="panel">
+<h2>I tuoi dati</h2>
+<p id="x-dove"></p>
+<div class="row"><button id="x-save">Salva copia</button><button id="x-in">Importa</button></div>
+<div id="x-box" hidden>
+<label class="lab" for="x-t">Incolla qui il testo della copia, oppure scegli il file. Aggiunge ciò che manca e non cancella nulla.</label>
+<textarea id="x-t" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><button id="x-ok">Importa il testo</button><button id="x-fb">Scegli il file</button></div>
+<input type="file" id="x-f" accept=".json,application/json,text/plain" hidden>
+</div>
+<label class="lab" for="x-g">Allenamenti che vuoi fare ogni settimana</label>
+<select id="x-g"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+</div>
+</section>
+</div></div></div>
+</main>
+
+<main id="vp" hidden>
+<header class="band"><div class="wrap"><h1>Progressi</h1><p>Il peso più alto usato in ogni allenamento.</p></div></header>
+<div class="band"><div class="pr">
+<select id="p-sel" aria-label="Esercizio"></select>
+<div id="p-out"></div>
+</div></div>
+</main>
+
+<div id="dock">
+<div id="rest" role="timer" hidden><span><span id="rl">Recupero</span><b id="rs"></b></span><span><button id="rp">+30 s</button> <button id="rx">Salta</button></span></div>
+<div id="msg" role="status" hidden><span id="mx"></span><button id="un">Annulla</button></div>
+</div>
+<nav id="tabs" aria-label="Sezioni">
+<button data-t="vt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg>Allenamento</button>
+<button data-t="vd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Diario</button>
+<button data-t="vp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg>Progressi</button>
+</nav>
+<script src="esercizi.js"></script>
+<script src="dati.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
