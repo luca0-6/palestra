@@ -47,45 +47,72 @@ function figura(P, ossa) {
 }
 const SFONDO = '<rect width="400" height="300" fill="url(#bg)"/><rect y="276" width="400" height="24" fill="#141619"/><line x1="0" y1="276" x2="400" y2="276" stroke="#454a51" stroke-width="2"/>';
 const metti = (id, v, f) => { if (ora[id] !== v) { ora[id] = v; f ? f(v) : $(id).textContent = v; } };
+/* Video vero della palestra, se c'è: prende il posto della figura. Se non si carica torna l'animazione. */
+let rotto = false;
+const media = tipo => { const m = (window.MEDIA || {})[voce().id]; return m && m[tipo] ? `media/${voce().id}.${tipo === 'video' ? 'mp4' : 'jpg'}?v=${m[tipo]}` : ''; };
+const film = () => !rotto && !!media('video');
+function scena() {
+  const v = $('vi'), f = film(), solo = !!es().solo, src = f ? media('video') : '';
+  if ((v.getAttribute('src') || '') !== src) { if (src) v.src = src; else v.removeAttribute('src'); v.load(); }
+  v.hidden = !f; $('st').toggleAttribute('hidden', solo || f); $('hw').hidden = solo || f;
+  muovi();
+}
+function muovi() {
+  const v = $('vi'), vai = film() && playing && visibile && !$('vt').hidden && !document.hidden;
+  if (v.playbackRate !== speed) v.defaultPlaybackRate = v.playbackRate = speed;
+  if (vai && v.paused) v.play().catch(e => { if (e.name === 'NotAllowedError') { playing = false; icona(); } });   /* risparmio energetico: si parte col tasto */
+  else if (!vai && !v.paused) v.pause();
+}
+$('vi').onerror = () => { if (!$('vi').getAttribute('src')) return; rotto = true; ora = {}; scena(); disegna(); };
+$('fo').onerror = () => { $('fo').hidden = true; };
+
 function disegna() {
   const x = es(); if (x.solo) return;
+  if (film()) { const v = $('vi'); metti('hr', 'Video della tua palestra'); passi(x); return barra(v.duration ? v.currentTime / v.duration : 0, v.currentTime); }
   const rep = Math.floor(el / PERIODO), [t, dir] = fase((el % PERIODO) / PERIODO, x.ecc), P = posa(x.k, t, rep);
   const luce = x.g(P).map(g => `<circle cx="${g[0]}" cy="${g[1]}" r="${8 + t * 4}" fill="${ACC}" opacity="${.25 + t * .5}"/>`).join('');
   $('mosso').innerHTML = x.d(P, t) + figura(P, x.bones || (x.front ? FRONT : SIDE)) + (x.post ? x.post(P) : '') + luce;
   metti('hr', `Ripetizione ${Math.min(rep + 1, RIP)} di ${RIP}${x.view ? ' · ' + x.view : ''}`);
   metti('hw', dir > 0 ? x.up : dir < 0 ? (x.down || 'Ritorno lento · inspira') : (t > .5 ? 'Tieni' : 'Pronto'));
   metti('go', dir > 0 ? 'go' : '', v => $('hw').className = v);
+  passi(x); barra(el / DURATA, el);
+}
+function passi(x) {
   metti('passo', Math.min(x.st.length - 1, Math.floor(el / DURATA * x.st.length)), n => {
     [...$('cap').children].forEach((c, i) => c.classList.toggle('on', i === n));
     [...$('steps').children].forEach((c, i) => c.classList.toggle('on', i === n));
   });
-  $('pf').style.transform = `scaleX(${el / DURATA})`;
-  const s = Math.floor(el); metti('tm', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+}
+function barra(q, sec) {
+  $('pf').style.transform = `scaleX(${q})`;
+  const s = Math.floor(sec); metti('tm', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
 }
 /* 30 fotogrammi al secondo bastano, e fuori schermo l'animazione si ferma: meno batteria. */
 let ultimo = performance.now();
 function ciclo(t) {
   requestAnimationFrame(ciclo);
   const dt = t - ultimo; if (dt < 30) return; ultimo = t;
+  muovi();
   if (playing && visibile && !$('vt').hidden && !es().solo) { el = (el + Math.min(.1, dt / 1e3) * speed) % DURATA; disegna(); }
 }
-if ('IntersectionObserver' in window) new IntersectionObserver(q => { visibile = q[q.length - 1].isIntersecting; }).observe($('st'));
+if ('IntersectionObserver' in window) new IntersectionObserver(q => { visibile = q[q.length - 1].isIntersecting; }).observe($('scr'));
 
 /* ---------- Allenamento: esercizio ---------- */
 let bozze = {}, extra = 0;
 const nSerie = (id, k = D.corrente()) => { const s = D.st.sess[k]; return s && s.s[id] ? s.s[id].filter(Boolean).length : 0; };
 function apri(i) {
-  const lista = D.scheda(day); cur = Math.max(0, Math.min(i, lista.length - 1)); el = 0; ora = {}; bozze = {}; extra = 0;
+  const lista = D.scheda(day); cur = Math.max(0, Math.min(i, lista.length - 1)); el = 0; ora = {}; rotto = false; bozze = {}; extra = 0;
   const x = es(), v = voce();
   $('nm').textContent = `${cur + 1}. ${x.n}`; $('hn').textContent = x.n;
   $('meta').innerHTML = `<span class="pill hot">${v.serie}×${v.reps}</span>` + x.mus.map(q => `<span class="pill">${esc(q)}</span>`).join('');
-  $('st').toggleAttribute('hidden', !!x.solo); $('noan').hidden = !x.solo; $('testi').hidden = !!x.solo; $('cap').hidden = !!x.solo; $('hw').hidden = !!x.solo;
+  $('noan').hidden = !x.solo; $('testi').hidden = !!x.solo; $('cap').hidden = !!x.solo;
   ['play', 'prog', 'tm', 'slow'].forEach(q => $(q).hidden = !!x.solo);
   $('mac').textContent = x.mac;
+  const foto = media('foto'); $('fo').hidden = !foto; if (foto) { $('fo').alt = `${x.n}: il macchinario della tua palestra`; $('fo').src = foto; } else $('fo').removeAttribute('src');
   $('steps').innerHTML = x.st.map(s => `<li>${esc(s)}</li>`).join(''); $('cap').innerHTML = x.st.map(s => `<span>${esc(s)}</span>`).join(''); $('err').innerHTML = x.er.map(s => `<li>${esc(s)}</li>`).join('');
   $('yt').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(x.yt || x.n + ' esecuzione corretta palestra');
   $('o-s').value = v.serie; $('o-r').value = v.reps; $('o-t').value = v.rec;
-  $('hr').textContent = '';
+  $('hr').textContent = ''; $('vi').currentTime = 0; scena();
   if (!x.solo) { $('fermo').innerHTML = (x.top ? '<rect width="400" height="300" fill="#262a30"/>' : SFONDO) + x.m(); disegna(); }
   serie(); elenco();
 }
@@ -200,10 +227,10 @@ const inAlto = () => $('scr').scrollIntoView({ behavior: calmo ? 'auto' : 'smoot
 const icona = () => { $('pi').innerHTML = playing ? '<path d="M4 3h3v12H4zM11 3h3v12h-3z" fill="#fff"/>' : '<path d="M5 3l10 6-10 6z" fill="#fff"/>'; $('play').setAttribute('aria-label', playing ? 'Pausa' : 'Riproduci'); };
 const gira = n => { const l = D.scheda(day).length; apri((cur + n + l) % l); };
 $('list').onclick = e => { const b = e.target.closest('button'); if (b) { apri(+b.dataset.i); inAlto(); } };
-$('play').onclick = () => { playing = !playing; icona(); };
+$('play').onclick = () => { playing = !playing; icona(); muovi(); };
 $('prev').onclick = () => gira(-1); $('next').onclick = () => gira(1);
 $('slow').onclick = () => { speed = speed === 1 ? .5 : 1; $('slow').setAttribute('aria-pressed', speed !== 1); }; $('slow').setAttribute('aria-pressed', speed !== 1);
-$('prog').onclick = e => { const r = $('prog').getBoundingClientRect(); el = Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width)) * DURATA; disegna(); };
+$('prog').onclick = e => { const r = $('prog').getBoundingClientRect(); const q = Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width)), v = $('vi'); if (film()) { if (v.duration) v.currentTime = q * v.duration; } else el = q * DURATA; disegna(); };
 let tx = 0, ty = 0;
 $('scr').addEventListener('touchstart', e => { tx = e.touches.length === 1 ? e.touches[0].clientX : -1; ty = e.touches[0].clientY; }, { passive: true });
 $('scr').addEventListener('touchend', e => { if (tx < 30) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.abs(dx) > 60 && Math.abs(dy) < 40) gira(dx < 0 ? 1 : -1); }, { passive: true });

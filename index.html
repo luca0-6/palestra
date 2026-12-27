@@ -27,6 +27,7 @@
 <div class="screen" id="scr">
 <div class="hud"><div><b id="hn"></b><small id="hr"></small></div><em id="hw"></em></div>
 <svg id="st" viewBox="0 0 400 300" role="img" aria-label="Animazione dell'esercizio"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30353c"/><stop offset="1" stop-color="#1a1d21"/></linearGradient></defs><g id="fermo"></g><g id="mosso"></g></svg>
+<video id="vi" muted loop playsinline disableremoteplayback preload="auto" aria-label="Video dell'esercizio" hidden></video>
 <div class="noanim" id="noan" hidden>Esercizio aggiunto da te: nessuna animazione.</div>
 <div class="cap" id="cap"></div>
 <div class="bar">
@@ -49,7 +50,7 @@
 <div class="nums"><label>Serie<input id="o-s" inputmode="numeric" maxlength="2"></label><label>Ripetizioni<input id="o-r" inputmode="numeric" maxlength="3"></label><label>Recupero (s)<input id="o-t" inputmode="numeric" maxlength="3"></label></div></details>
 </div>
 <div id="testi">
-<h3>Il macchinario</h3><p id="mac"></p>
+<h3>Il macchinario</h3><img id="fo" alt="" hidden><p id="mac"></p>
 <h3>Come si fa</h3><ol class="steps" id="steps"></ol>
 <h3>Errori da evitare</h3><ul class="err" id="err"></ul>
 </div>
@@ -135,6 +136,7 @@
 <script src="dati.js"></script>
 <script src="fitness.js"></script>
 <script src="ponte.js"></script>
+<script src="media.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

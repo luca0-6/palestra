@@ -78,7 +78,9 @@ header p{margin:8px 0 0;color:#b9bcc2;max-width:68ch}header p b{color:var(--acc)
 .player{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:880px){.player{grid-template-columns:minmax(0,1fr)}}
 .screen{background:#1b1e22;border-radius:14px;overflow:hidden;touch-action:pan-y pinch-zoom}
-#st{display:block;width:100%;height:auto;aspect-ratio:4/3}
+#st,#vi{display:block;width:100%;height:auto;aspect-ratio:4/3}
+#vi{object-fit:contain;background:#121417}#vi[hidden]{display:none}
+#fo{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 10px}#fo[hidden]{display:none}
 /* Righe fisse e didascalie sovrapposte: nulla cambia altezza durante il movimento */
 .hud{display:grid;justify-items:start;gap:6px;padding:12px 14px;background:#30353c;color:#fff}
 .hud b,.hud small,.hud em{white-space:nowrap}
