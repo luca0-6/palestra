@@ -242,6 +242,25 @@ $('e-add').onclick = () => {
 };
 $('e-reset').onclick = () => { const d = day, p = D.st.prog[d]; if (!p) { avviso('È già la scheda originale.'); return; } D.st.prog[d] = null; cambiata(voce() ? voce().id : ''); avviso('Scheda originale ripristinata.', () => { D.st.prog[d] = p; if (d === day) cambiata(p[0].id); else salva(); }); };
 
+/* ---------- Fitness ---------- */
+const orario = t => new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }), minuti = f => Math.round((f.a - f.da) / 60e3);
+const fitness = f => `<div class="lab">Fitness${f ? `, dalle ${orario(f.da)} alle ${orario(f.a)}` : ''}</div>`
+  + (f ? `<div class="fit"><span><b>${minuti(f)} min</b>durata</span><span><b>${f.kcal === null ? '–' : f.kcal + ' kcal'}</b>calorie attive</span><span><b>${f.bpm}</b>battito medio</span><span><b>${f.max}</b>battito massimo</span></div>` : '')
+  + `<div class="row"><button data-a="fit">${f ? 'Aggiorna da Fitness' : 'Incolla da Fitness'}</button>${f ? '<button data-a="nofit">Togli questi dati</button>' : ''}</div>`;
+function daFitness(testo) {
+  const r = window.FITNESS.incolla(testo), elenca = a => a.map(k => fmt(k, CORTA)).join(', ');
+  if (r.errore) { avviso(r.errore === 'righe' ? 'Valori e orari non corrispondono: controlla il testo del comando rapido.' : 'Non ci sono battiti da leggere. Esegui prima il comando rapido, poi riprova.'); return; }
+  $('f-box').hidden = true; $('f-t').value = ''; if (r.giorni.length) salva(); diario();
+  avviso(r.giorni.length ? `Dati di Fitness aggiunti: ${elenca(r.giorni)}.` : r.senza.length ? `Prima segna l'allenamento nel diario: ${elenca(r.senza)}.` : 'Non c\'era nulla di nuovo.');
+}
+/* iOS mostra il fumetto "Incolla": se non è disponibile o viene chiuso resta la casella. */
+async function incollaFitness() {
+  let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) {}
+  if (t.trim()) daFitness(t); else { $('f-box').hidden = false; $('f-box').scrollIntoView({ block: 'center' }); }
+}
+$('f-ok').onclick = () => daFitness($('f-t').value);
+$('f-no').onclick = () => { $('f-box').hidden = true; };
+
 /* ---------- Diario ---------- */
 let sel = D.oggi(), visto = D.oggi(), tutti = false, mese = new Date(); mese = new Date(mese.getFullYear(), mese.getMonth(), 1);
 const el2 = i => $('d-' + i);
@@ -259,7 +278,7 @@ function diario() {
   const x = S[sel], chip = (f, v, l) => `<button data-f="${f}" data-v="${v}" aria-pressed="${!!x && String(x[f]) === String(v)}">${l}</button>`;
   el2('ed').innerHTML = `<strong>${fmt(sel, LUNGA)}</strong>` + (x ? `<div class="lab">Quale scheda hai fatto?</div><div class="row">${[1, 2, 3].map(n => chip('g', n, 'Giorno ' + n)).join('')}</div><div class="lab">Quando?</div><div class="row">${D.MOMENTI.map(n => chip('m', n, n)).join('')}</div>`
     + (Object.keys(x.s).length ? `<div class="lab">Esercizi</div><ul>${Object.entries(x.s).map(([id, a]) => `<li>${esc(D.info(id).n)}<span>${esc(testoSerie(a.filter(Boolean)))}</span></li>`).join('')}</ul>` : '')
-    + '<button data-a="del">Togli questo allenamento</button>' : '<div class="lab">Nessun allenamento segnato.</div><div class="row"><button data-a="add">Segna questo giorno</button></div>');
+    + fitness(x.f) + '<button data-a="del">Togli questo allenamento</button>' : '<div class="lab">Nessun allenamento segnato.</div><div class="row"><button data-a="add">Segna questo giorno</button></div>');
   el2('li').innerHTML = (tutti ? chiavi : chiavi.slice(0, 8)).map(k => `<button data-k="${k}"><b>${fmt(k, LUNGA)}</b><span>${riassunto(S[k]) || 'Scegli la scheda'}</span></button>`).join('') + (!tutti && chiavi.length > 8 ? `<button class="more">Mostra tutti (${chiavi.length})</button>` : '') || 'Qui compariranno i giorni che segni.';
   let wk = ''; if (chiavi.length) { const primo = D.iso(lunedi(D.giorno(chiavi[chiavi.length - 1]))); for (let w = w0, i = 0; D.iso(w) >= primo && i < 8; w = piu(w, -7), i++) { const n = tra(D.iso(w), D.iso(piu(w, 6))); wk += `<div><span>${fmt(D.iso(w), CORTA)} – ${fmt(D.iso(piu(w, 6)), CORTA)}</span><span>${n}${Array.from({ length: Math.max(meta, n) }, (_, j) => `<i class="${j < n ? 'on' : ''}"></i>`).join('')}</span></div>`; } }
   el2('wk').innerHTML = wk || 'Ancora nessuna settimana.';
@@ -277,7 +296,9 @@ el2('cal').onclick = e => { const b = e.target.closest('button'); if (b) vai(b.d
 el2('li').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (!b.dataset.k) { tutti = true; diario(); return; } vai(b.dataset.k); el2('ed').scrollIntoView({ block: 'center' }); };
 el2('ed').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const { a, f, v } = b.dataset, x = D.st.sess[sel];
-  if (a === 'add') segna(sel, null);
+  if (a === 'fit') { incollaFitness(); return; }
+  if (a === 'nofit') { const f = x.f; delete x.f; salva(); avviso('Dati di Fitness tolti.', () => { x.f = f; salva(); aggiorna(); }); }
+  else if (a === 'add') segna(sel, null);
   else if (a === 'del') { const k = sel; delete D.st.sess[k]; salva(); avviso('Allenamento tolto.', () => { D.st.sess[k] = x; salva(); aggiorna(); }); }
   else if (x) { const n = f === 'g' ? +v : v; x[f] = x[f] === n ? null : n; x.auto = false; x.u = Math.max(x.u, 1); salva(); }
   diario();
@@ -331,10 +352,11 @@ $('x-f').onchange = async e => { const f = e.target.files[0]; e.target.value = '
 
 /* ---------- Progressi ---------- */
 let scelto = '';
+const conFitness = () => { const k = Object.keys(D.st.sess).filter(q => D.st.sess[q].f).sort().reverse(); return k.length ? '<h3 style="font-size:24px;margin-top:28px">Allenamenti con Fitness</h3><div class="log">' + k.slice(0, 30).map(q => { const f = D.st.sess[q].f; return `<div><b>${fmt(q, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${minuti(f)} min${f.kcal === null ? '' : ` · ${f.kcal} kcal`} · battito ${f.bpm}, max ${f.max}</span></div>`; }).join('') + '</div>' : ''; };
 function progressi() {
   const ids = [...new Set(Object.values(D.st.sess).flatMap(x => Object.keys(x.s)))].map(D.info).sort((a, b) => a.n.localeCompare(b.n, 'it'));
   $('p-sel').hidden = !ids.length;
-  if (!ids.length) { $('p-out').innerHTML = '<p>Qui vedrai i progressi dopo le prime serie segnate.</p>'; return; }
+  if (!ids.length) { $('p-out').innerHTML = '<p>Qui vedrai i progressi dopo le prime serie segnate.</p>' + conFitness(); return; }
   if (!ids.some(x => x.id === scelto)) scelto = ids.some(x => x.id === voce().id) ? voce().id : ids[0].id;
   $('p-sel').innerHTML = ids.map(x => `<option value="${x.id}">${esc(x.n)}</option>`).join(''); $('p-sel').value = scelto;
   const x = D.info(scelto), st = D.storia(scelto), kgDi = q => { const a = q.serie.map(z => z.kg).filter(n => n !== null); return a.length ? (x.assistito ? Math.min(...a) : Math.max(...a)) : null; };
@@ -348,7 +370,7 @@ function progressi() {
   }
   if (x.assistito) h += '<p class="hint">Qui i kg sono l\'aiuto della macchina: se scendono, stai migliorando.</p>';
   h += '<h3 style="font-size:24px;margin-top:20px">Tutte le volte</h3><div class="log">' + st.map(q => `<div><b>${fmt(q.k, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${esc(testoSerie(q.serie))}</span></div>`).join('') + '</div>';
-  $('p-out').innerHTML = h;
+  $('p-out').innerHTML = h + conFitness();
 }
 function grafico(p, un) {
   const W = 360, H = 190, x0 = 40, x1 = W - 16, y0 = 24, y1 = H - 30, v = p.map(q => q.v), a = Math.min(...v), b = Math.max(...v), m = Math.max((b - a) * .15, b * .03, 1), lo = Math.max(0, a - m), hi = b + m;

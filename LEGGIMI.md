@@ -34,6 +34,15 @@ Il widget legge un foglio Google. L'app può aggiornarlo da sola:
 
 L'indirizzo permette di leggere e modificare le presenze del foglio: non pubblicarlo.
 
+## Dati di Fitness
+
+Una pagina web non può leggere Salute, quindi lo fa un comando rapido, che copia un testo da incollare in **Diario > Incolla da Fitness**:
+
+1. **Trova campioni di dati sanitari**, tipo **Battito cardiaco**, ultimi 7 giorni.
+2. Un'altra **Trova campioni di dati sanitari**, tipo **Dispendio calorie attive**, ultimi 7 giorni.
+3. **Testo**, con una riga per ogni voce: `BATTITO`, *Valore* della prima ricerca, `ORE`, *Data di inizio* della prima, `CALORIE`, *Valore* della seconda, `ORE`, *Data di inizio* della seconda.
+4. **Copia negli appunti**.
+
 ## File
 
 | File | Contenuto |
@@ -43,8 +52,9 @@ L'indirizzo permette di leggere e modificare le presenze del foglio: non pubblic
 | `app.js` | comportamento dell'app |
 | `dati.js` | salvataggio, importazione e copie |
 | `esercizi.js` | esercizi, animazioni e scheda di partenza |
+| `fitness.js` | lettura dei dati copiati da Salute |
 | `ponte.js`, `ponte-google.gs` | collegamento facoltativo con il widget |
 | `sw.js` | uso senza rete |
 | `manifest.webmanifest`, `icone/`, `font/` | nome, icone e caratteri |
 
-Quando pubblichi una modifica, cambia anche `VERSIONE` in `sw.js` (per esempio `palestra-3`), altrimenti il telefono continua a usare la versione vecchia.
+Quando pubblichi una modifica, cambia anche `VERSIONE` in `sw.js` (per esempio `palestra-4`), altrimenti il telefono continua a usare la versione vecchia.
