@@ -47,7 +47,7 @@ function figura(P, ossa) {
 }
 const SFONDO = '<rect width="400" height="300" fill="url(#bg)"/><rect y="276" width="400" height="24" fill="#141619"/><line x1="0" y1="276" x2="400" y2="276" stroke="#454a51" stroke-width="2"/>';
 const metti = (id, v, f) => { if (ora[id] !== v) { ora[id] = v; f ? f(v) : $(id).textContent = v; } };
-/* Video vero della palestra, se c'è: prende il posto della figura. Se non si carica torna l'animazione. */
+/* Video dell'esercizio, se c'è: prende il posto della figura. Se non si carica torna l'animazione. */
 let rotto = false;
 const media = tipo => { const m = (window.MEDIA || {})[voce().id]; return m && m[tipo] ? `media/${voce().id}.${tipo === 'video' ? 'mp4' : 'jpg'}?v=${m[tipo]}` : ''; };
 const film = () => !rotto && !!media('video');
@@ -68,7 +68,7 @@ $('fo').onerror = () => { $('fo').hidden = true; };
 
 function disegna() {
   const x = es(); if (x.solo) return;
-  if (film()) { const v = $('vi'); metti('hr', 'Video della tua palestra'); passi(x); return barra(v.duration ? v.currentTime / v.duration : 0, v.currentTime); }
+  if (film()) { const v = $('vi'); metti('hr', 'Animazione 3D'); passi(x); return barra(v.duration ? v.currentTime / v.duration : 0, v.currentTime); }
   const rep = Math.floor(el / PERIODO), [t, dir] = fase((el % PERIODO) / PERIODO, x.ecc), P = posa(x.k, t, rep);
   const luce = x.g(P).map(g => `<circle cx="${g[0]}" cy="${g[1]}" r="${8 + t * 4}" fill="${ACC}" opacity="${.25 + t * .5}"/>`).join('');
   $('mosso').innerHTML = x.d(P, t) + figura(P, x.bones || (x.front ? FRONT : SIDE)) + (x.post ? x.post(P) : '') + luce;

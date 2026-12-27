@@ -43,7 +43,7 @@ Una pagina web non può leggere Salute, quindi lo fa un comando rapido, che copi
 3. **Testo**, con una riga per ogni voce: `BATTITO`, *Valore* della prima ricerca, `ORE`, *Data di inizio* della prima, `CALORIE`, *Valore* della seconda, `ORE`, *Data di inizio* della seconda.
 4. **Copia negli appunti**.
 
-## Video e foto dei macchinari
+## Video degli esercizi e foto dei macchinari
 
 1. Metti il file in `media/`, con il codice dell'esercizio come nome: `media/chest-press.mp4` o `media/chest-press.jpg`. Video MP4 H.264, 960x720, senza audio, circa 1 MB.
 2. Aggiungi la riga in `media.js`, per esempio `'chest-press': { video: 1 }`. Se sostituisci un file, aumenta il numero.
@@ -59,7 +59,7 @@ Il repository è pubblico: niente altre persone riconoscibili e niente posizione
 | `app.js` | comportamento dell'app |
 | `dati.js` | salvataggio, importazione e copie |
 | `esercizi.js` | esercizi, animazioni e scheda di partenza |
-| `media.js`, `media/` | video e foto veri dei macchinari |
+| `media.js`, `media/` | video 3D degli esercizi e foto dei macchinari |
 | `fitness.js` | lettura dei dati copiati da Salute |
 | `ponte.js`, `ponte-google.gs` | collegamento facoltativo con il widget |
 | `sw.js` | uso senza rete |
