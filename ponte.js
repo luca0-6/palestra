@@ -36,7 +36,7 @@ function unisci(foglio, prima, primaVolta) {
       if (!uguali(n, ora[k])) { S[k].g = n.g; S[k].m = n.m; cambiato = true; }
     }
     /* tolto dal widget: si toglie anche qui, ma mai se contiene serie registrate */
-    else if (!f && S[k] && !primaVolta && p.visti[k] && !Object.keys(S[k].s).length) { delete S[k]; cambiato = true; }
+    else if (!f && S[k] && !primaVolta && p.visti[k] && !Object.keys(D.tutte(S[k])).length) { delete S[k]; cambiato = true; }
   }
   return cambiato;
 }

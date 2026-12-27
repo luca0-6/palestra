@@ -1,5 +1,6 @@
 /* Archivio dell'app: tutto resta sul dispositivo.
-   sess[data] = { g: giorno della scheda, m: momento, u: ultimo aggiornamento, auto, s: { esercizio: [ {kg, r, t} | null ] }, f }
+   sess[data] = { g: giorno della scheda, m: momento, u: ultimo aggiornamento, auto, s: { esercizio: [ {kg, r, t} | null ] }, e, f }
+   s = serie del giorno g. e[n] = { esercizio: [...] }, serie segnate nella stessa data mentre era aperto un altro giorno n.
    f = dati di Fitness: { da, a, bpm, max, kcal, medie: true se max è la media più alta di 5 minuti }, solo se incollati.
    noti[esercizio] = kg conosciuti ma senza data (dalle versioni precedenti). */
 window.DATI = (() => {
@@ -21,16 +22,21 @@ const pulisciFit = x => {
   if (x.medie) f.medie = true;
   return f.da && f.a > f.da && f.bpm && f.max ? f : null;
 };
-const pulisciSess = x => {
-  x = oggetto(x);
+const pulisciSerie = o => {
   const s = {};
-  for (const [id, a] of Object.entries(oggetto(x.s))) {
+  for (const [id, a] of Object.entries(oggetto(o))) {
     if (!ID.test(id) || !Array.isArray(a)) continue;
     const r = a.slice(0, 12).map(z => z && typeof z === 'object' ? { kg: numero(z.kg, 999), r: numero(z.r, 999), t: numero(z.t, 1e14) || 0 } : null);
     if (r.some(Boolean)) s[id] = r;
   }
+  return s;
+};
+const pulisciSess = x => {
+  x = oggetto(x);
+  const s = pulisciSerie(x.s), e = {};
+  for (const n of [1, 2, 3]) { const q = pulisciSerie(oggetto(x.e)[n]); if (Object.keys(q).length) e[n] = q; }
   const f = pulisciFit(oggetto(x.f));
-  return { ...(f && { f }), g: [1, 2, 3].includes(+x.g) ? +x.g : null, m: MOMENTI.includes(x.m) ? x.m : null, u: numero(x.u, 1e14) || 0, auto: !!x.auto, s };
+  return { ...(f && { f }), ...(Object.keys(e).length && { e }), g: [1, 2, 3].includes(+x.g) ? +x.g : null, m: MOMENTI.includes(x.m) ? x.m : null, u: numero(x.u, 1e14) || 0, auto: !!x.auto, s };
 };
 const pulisci = x => {
   x = oggetto(x);
@@ -59,14 +65,41 @@ const carica = () => {
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(st)); salva_ok = true; } catch (e) { salva_ok = false; } return salva_ok; };
 carica();
 
+/* Lo stesso esercizio può stare in più giorni della scheda: le sue serie valgono solo per il giorno in cui le hai segnate. */
+const serieDi = (x, id, d, crea) => {
+  if (!x) return {};
+  if (!x.g || x.g === d + 1 || (x.s[id] && !scheda(x.g - 1).some(q => q.id === id))) return x.s;
+  if (crea) { x.e = x.e || {}; x.e[d + 1] = x.e[d + 1] || {}; }
+  return (x.e && x.e[d + 1]) || {};
+};
+/* Tutte le serie di una data, di qualunque giorno: per diario, storico e Fitness. */
+const tutte = x => {
+  const o = {};
+  for (const s of [x.s, ...Object.values(x.e || {})]) for (const id in s) o[id] = [...(o[id] || []), ...s[id].filter(Boolean)];
+  return o;
+};
+const cambiaGiorno = (x, n) => {
+  const v = x.s, g = x.g, altre = x.e && x.e[n];
+  x.g = n; if (!altre) return;
+  delete x.e[n]; x.s = g ? altre : { ...v, ...altre };
+  if (g && Object.keys(v).length) x.e[g] = v;
+  if (!Object.keys(x.e).length) delete x.e;
+};
+/* Dopo aver tolto una serie: via i contenitori vuoti; se resta solo un altro giorno, la data diventa di quello. */
+const riordina = x => {
+  for (const n in x.e) if (!Object.keys(x.e[n]).length) delete x.e[n];
+  if (x.e && !Object.keys(x.e).length) delete x.e;
+  if (x.auto && x.e && !Object.keys(x.s).length) cambiaGiorno(x, +Object.keys(x.e)[0]);
+};
+
 /* Un allenamento iniziato prima di mezzanotte continua sulla sua data. */
-const corrente = () => { const t = oggi(); if (st.sess[t]) return t; const k = Object.keys(st.sess).sort().pop(); return k && Date.now() - st.sess[k].u < 5 * 3600e3 && Object.keys(st.sess[k].s).length ? k : t; };
+const corrente = () => { const t = oggi(); if (st.sess[t]) return t; const k = Object.keys(st.sess).sort().pop(); return k && Date.now() - st.sess[k].u < 5 * 3600e3 && Object.keys(tutte(st.sess[k])).length ? k : t; };
 const momento = () => { const h = new Date().getHours(); return MOMENTI[h < 13 ? 0 : h < 18 ? 1 : 2]; };
 const scheda = d => st.prog[d] || GIORNI[d];
 const modificaScheda = d => st.prog[d] || (st.prog[d] = GIORNI[d].map(x => ({ ...x })));
 const info = id => LIB[id] || { id, n: st.custom[id] ? st.custom[id].n : id, solo: true, mus: [], st: [], er: [], mac: '' };
 /* Volte precedenti di un esercizio, dalla più recente. */
-const storia = (id, prima) => Object.keys(st.sess).filter(k => (!prima || k < prima) && st.sess[k].s[id]).sort().reverse().map(k => ({ k, serie: st.sess[k].s[id].filter(Boolean) }));
+const storia = (id, prima) => Object.keys(st.sess).filter(k => !prima || k < prima).sort().reverse().map(k => ({ k, serie: tutte(st.sess[k])[id] })).filter(q => q.serie);
 
 /* ---------- Copie ---------- */
 /* Formato 1: le vecchie pagine "Scheda total body" e "Diario palestra", con i kg salvati per posizione. */
@@ -93,9 +126,11 @@ const importa = testo => {
   const n = b.v === 1 ? daVecchio(b) : pulisci(b), esito = { giorni: 0, pesi: 0 };
   for (const k in n.sess) {
     const c = n.sess[k], q = st.sess[k];
-    if (!q) { st.sess[k] = c; esito.giorni++; esito.pesi += Object.keys(c.s).length; continue; }
+    if (!q) { st.sess[k] = c; esito.giorni++; esito.pesi += Object.keys(tutte(c)).length; continue; }
     q.g = q.g || c.g; q.m = q.m || c.m; if (!q.f && c.f) q.f = c.f;
-    for (const id in c.s) if (!q.s[id]) { q.s[id] = c.s[id]; esito.pesi++; }
+    const gia = tutte(q);
+    for (const id in c.s) if (!gia[id]) { q.s[id] = c.s[id]; esito.pesi++; }
+    for (const g in c.e) for (const id in c.e[g]) if (!gia[id]) { q.e = q.e || {}; (q.e[g] = q.e[g] || {})[id] = c.e[g][id]; esito.pesi++; }
   }
   for (const id in n.noti) if (st.noti[id] === undefined) { st.noti[id] = n.noti[id]; esito.pesi++; }
   for (const id in n.custom) if (!st.custom[id]) st.custom[id] = n.custom[id];
@@ -105,5 +140,5 @@ const importa = testo => {
 };
 const esporta = () => JSON.stringify({ app: 'palestra', ...st });
 
-return { get st() { return st; }, get ok() { return salva_ok; }, salva, carica, corrente, momento, scheda, modificaScheda, info, storia, importa, esporta, iso, giorno, oggi, numero, intero, slug, MOMENTI, CHIAVE };
+return { get st() { return st; }, get ok() { return salva_ok; }, salva, carica, corrente, momento, scheda, modificaScheda, serieDi, tutte, cambiaGiorno, riordina, info, storia, importa, esporta, iso, giorno, oggi, numero, intero, slug, MOMENTI, CHIAVE };
 })();

@@ -99,7 +99,8 @@ if ('IntersectionObserver' in window) new IntersectionObserver(q => { visibile =
 
 /* ---------- Allenamento: esercizio ---------- */
 let bozze = {}, extra = 0;
-const nSerie = (id, k = D.corrente()) => { const s = D.st.sess[k]; return s && s.s[id] ? s.s[id].filter(Boolean).length : 0; };
+const fatteDi = (id, k = D.corrente()) => D.serieDi(D.st.sess[k], id, day)[id] || [];   /* solo quelle del giorno aperto */
+const nSerie = (id, k) => fatteDi(id, k).filter(Boolean).length;
 function apri(i) {
   const lista = D.scheda(day); cur = Math.max(0, Math.min(i, lista.length - 1)); el = 0; ora = {}; rotto = false; bozze = {}; extra = 0;
   const x = es(), v = voce();
@@ -119,7 +120,7 @@ function apri(i) {
 
 /* Valori proposti: ciò che hai scritto, poi la serie appena fatta, poi la volta precedente. */
 function proposta(id, j) {
-  const k = D.corrente(), fatte = (D.st.sess[k] && D.st.sess[k].s[id]) || [], prec = D.storia(id, k)[0], v = voce(), b = bozze[j] || {};
+  const k = D.corrente(), fatte = fatteDi(id, k), prec = D.storia(id, k)[0], v = voce(), b = bozze[j] || {};
   const scorsa = prec && (prec.serie[j] || prec.serie[prec.serie.length - 1]);
   let kg = b.kg; for (let q = j - 1; kg === undefined && q >= 0; q--) { if (bozze[q] && bozze[q].kg !== undefined) kg = bozze[q].kg; else if (fatte[q]) kg = fatte[q].kg === null ? '' : it(fatte[q].kg); }
   if (kg === undefined) { const n = scorsa && scorsa.kg !== null ? scorsa.kg : D.st.noti[id]; kg = n === undefined ? '' : it(n); }
@@ -130,7 +131,7 @@ const testoSerie = a => { const kg = a.map(z => z.kg), r = a.map(z => z.r);
   return a.map(z => (z.kg === null ? '' : it(z.kg) + ' kg × ') + (z.r === null ? '?' : z.r)).join(', '); };
 
 function serie() {
-  const v = voce(), x = es(), k = D.corrente(), fatte = (D.st.sess[k] && D.st.sess[k].s[v.id]) || [], n = Math.min(12, Math.max(v.serie, fatte.length) + extra), nokg = x.free ? ' nokg' : '';
+  const v = voce(), x = es(), k = D.corrente(), fatte = fatteDi(v.id, k), n = Math.min(12, Math.max(v.serie, fatte.length) + extra), nokg = x.free ? ' nokg' : '';
   let h = `<div class="setrow head${nokg}"><span></span>${x.free ? '' : `<span style="text-align:center">${x.assistito ? 'kg di aiuto' : 'kg'}</span>`}<span style="text-align:center">${x.perBraccio ? 'rip. per braccio' : 'ripetizioni'}</span><span></span></div>`;
   for (let j = 0; j < n; j++) {
     const f = fatte[j], p = f ? { kg: f.kg === null ? '' : it(f.kg), r: f.r === null ? '' : f.r } : proposta(v.id, j);
@@ -153,24 +154,26 @@ function elenco() {
   $('list').innerHTML = l.map((e, i) => { const n = nSerie(e.id, k), x = D.info(e.id), u = D.storia(e.id)[0], kg = u ? testoSerie(u.serie) : D.st.noti[e.id] !== undefined ? it(D.st.noti[e.id]) + ' kg' : '';
     return `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><b>${i + 1}</b><span>${esc(x.n)}<small> · ${e.serie}×${e.reps}</small><small class="w">${esc(kg)}</small></span>${n ? `<em class="${n >= e.serie ? 'ok' : ''}">${n >= e.serie ? 'Fatto' : n + ' di ' + e.serie}</em>` : ''}</button>`; }).join('');
   const s = D.st.sess[k], fatti = l.filter(e => nSerie(e.id, k) >= e.serie).length;
-  $('t-sub').textContent = s && Object.keys(s.s).length ? `Oggi: ${fatti} di ${l.length} esercizi completati.` : 'Segna ogni serie: recupero e diario partono da soli.';
+  $('t-sub').textContent = s && (fatti || !s.g || s.g === day + 1) && Object.keys(D.tutte(s)).length ? `Oggi: ${fatti} di ${l.length} esercizi completati.` : 'Segna ogni serie: recupero e diario partono da soli.';
 }
 function spunta(j) {
   const v = voce(), x = es(), k = D.corrente(), riga = $('sets').querySelector(`[data-j="${j}"]`), leggi = f => { const i = riga.querySelector(`[data-f="${f}"]`); return i ? i.value : null; };
   let s = D.st.sess[k];
-  if (s && s.s[v.id] && s.s[v.id][j]) {
+  const q = D.serieDi(s, v.id, day);
+  if (q[v.id] && q[v.id][j]) {
     bozze[j] = { kg: x.free ? undefined : leggi('kg'), r: leggi('r') };
-    const a = s.s[v.id]; a[j] = null; while (a.length && !a[a.length - 1]) a.pop();
-    if (!a.length) delete s.s[v.id];
-    if (s.auto && !Object.keys(s.s).length) delete D.st.sess[k];
+    const a = q[v.id]; a[j] = null; while (a.length && !a[a.length - 1]) a.pop();
+    if (!a.length) delete q[v.id];
+    D.riordina(s);
+    if (s.auto && !Object.keys(D.tutte(s)).length) delete D.st.sess[k];
     salva(); serie(); elenco(); return;
   }
   const kg = x.free ? null : D.numero(leggi('kg'), 999), r = D.numero(leggi('r'), 999);
   if (r === null || (!x.free && kg === null && leggi('kg').trim())) { avviso('Controlla i numeri di questa serie.'); return; }
   const nuova = !s;
   if (!s) s = D.st.sess[k] = { g: day + 1, m: D.momento(), u: 0, auto: true, s: {} };
-  if (!s.g) s.g = day + 1;
-  const a = s.s[v.id] || (s.s[v.id] = []); while (a.length < j) a.push(null);
+  if (!s.g) D.cambiaGiorno(s, day + 1);
+  const c = D.serieDi(s, v.id, day, true), a = c[v.id] || (c[v.id] = []); while (a.length < j) a.push(null);
   a[j] = { kg, r, t: Date.now() }; s.u = Date.now(); delete bozze[j];
   salva(); serie(); elenco();
   const n = nSerie(v.id, k), prossimo = D.scheda(day)[cur + 1];
@@ -179,7 +182,7 @@ function spunta(j) {
   else if (!prossimo && n >= v.serie) avviso('Ultimo esercizio finito. Ora 10 minuti di cardio.');
 }
 $('sets').addEventListener('input', e => {
-  const i = e.target, j = +i.parentNode.dataset.j, f = i.dataset.f, v = voce(), s = D.st.sess[D.corrente()], a = s && s.s[v.id];
+  const i = e.target, j = +i.parentNode.dataset.j, f = i.dataset.f, a = fatteDi(voce().id);
   if (a && a[j]) { const n = D.numero(i.value, 999); if (n !== null || (f === 'kg' && !i.value.trim())) { a[j][f] = n; salva(); } return; }
   bozze[j] = { ...bozze[j], [f]: i.value };
   /* un nuovo peso vale anche per le serie successive non ancora fatte */
@@ -304,7 +307,7 @@ function diario() {
   el2('cal').innerHTML = h;
   const x = S[sel], chip = (f, v, l) => `<button data-f="${f}" data-v="${v}" aria-pressed="${!!x && String(x[f]) === String(v)}">${l}</button>`;
   el2('ed').innerHTML = `<strong>${fmt(sel, LUNGA)}</strong>` + (x ? `<div class="lab">Quale scheda hai fatto?</div><div class="row">${[1, 2, 3].map(n => chip('g', n, 'Giorno ' + n)).join('')}</div><div class="lab">Quando?</div><div class="row">${D.MOMENTI.map(n => chip('m', n, n)).join('')}</div>`
-    + (Object.keys(x.s).length ? `<div class="lab">Esercizi</div><ul>${Object.entries(x.s).map(([id, a]) => `<li>${esc(D.info(id).n)}<span>${esc(testoSerie(a.filter(Boolean)))}</span></li>`).join('')}</ul>` : '')
+    + (Object.keys(D.tutte(x)).length ? `<div class="lab">Esercizi</div><ul>${Object.entries(D.tutte(x)).map(([id, a]) => `<li>${esc(D.info(id).n)}<span>${esc(testoSerie(a.filter(Boolean)))}</span></li>`).join('')}</ul>` : '')
     + fitness(x.f) + '<button data-a="del">Togli questo allenamento</button>' : '<div class="lab">Nessun allenamento segnato.</div><div class="row"><button data-a="add">Segna questo giorno</button></div>');
   el2('li').innerHTML = (tutti ? chiavi : chiavi.slice(0, 8)).map(k => `<button data-k="${k}"><b>${fmt(k, LUNGA)}</b><span>${riassunto(S[k]) || 'Scegli la scheda'}</span></button>`).join('') + (!tutti && chiavi.length > 8 ? `<button class="more">Mostra tutti (${chiavi.length})</button>` : '') || 'Qui compariranno i giorni che segni.';
   let wk = ''; if (chiavi.length) { const primo = D.iso(lunedi(D.giorno(chiavi[chiavi.length - 1]))); for (let w = w0, i = 0; D.iso(w) >= primo && i < 8; w = piu(w, -7), i++) { const n = tra(D.iso(w), D.iso(piu(w, 6))); wk += `<div><span>${fmt(D.iso(w), CORTA)} – ${fmt(D.iso(piu(w, 6)), CORTA)}</span><span>${n}${Array.from({ length: Math.max(meta, n) }, (_, j) => `<i class="${j < n ? 'on' : ''}"></i>`).join('')}</span></div>`; } }
@@ -327,7 +330,7 @@ el2('ed').onclick = e => {
   if (a === 'nofit') { const f = x.f; delete x.f; salva(); avviso('Dati di Fitness tolti.', () => { x.f = f; salva(); aggiorna(); }); }
   else if (a === 'add') segna(sel, null);
   else if (a === 'del') { const k = sel; delete D.st.sess[k]; salva(); avviso('Allenamento tolto.', () => { D.st.sess[k] = x; salva(); aggiorna(); }); }
-  else if (x) { const n = f === 'g' ? +v : v; x[f] = x[f] === n ? null : n; x.auto = false; x.u = Math.max(x.u, 1); salva(); }
+  else if (x) { const n = f === 'g' ? +v : v; if (f === 'g' && x.g !== n) D.cambiaGiorno(x, n); else x[f] = x[f] === n ? null : n; x.auto = false; x.u = Math.max(x.u, 1); salva(); }
   diario();
 };
 el2('mp').onclick = () => { mese = new Date(mese.getFullYear(), mese.getMonth() - 1, 1); diario(); };
@@ -381,7 +384,7 @@ $('x-f').onchange = async e => { const f = e.target.files[0]; e.target.value = '
 let scelto = '';
 const conFitness = () => { const k = Object.keys(D.st.sess).filter(q => D.st.sess[q].f).sort().reverse(); return k.length ? '<h3 style="font-size:24px;margin-top:28px">Allenamenti con Fitness</h3><div class="log">' + k.slice(0, 30).map(q => { const f = D.st.sess[q].f; return `<div><b>${fmt(q, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${minuti(f)} min${f.kcal === null ? '' : ` · ${f.kcal} kcal`} · battito ${f.bpm}, ${f.medie ? 'picco' : 'max'} ${f.max}</span></div>`; }).join('') + '</div>' : ''; };
 function progressi() {
-  const ids = [...new Set(Object.values(D.st.sess).flatMap(x => Object.keys(x.s)))].map(D.info).sort((a, b) => a.n.localeCompare(b.n, 'it'));
+  const ids = [...new Set(Object.values(D.st.sess).flatMap(x => Object.keys(D.tutte(x))))].map(D.info).sort((a, b) => a.n.localeCompare(b.n, 'it'));
   $('p-sel').hidden = !ids.length;
   if (!ids.length) { $('p-out').innerHTML = '<p>Qui vedrai i progressi dopo le prime serie segnate.</p>' + conFitness(); return; }
   if (!ids.some(x => x.id === scelto)) scelto = ids.some(x => x.id === voce().id) ? voce().id : ids[0].id;

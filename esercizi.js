@@ -24,9 +24,9 @@ const doppiaD=P=>[['L',176],['R',224]].map(([q,x])=>{const w=P['w'+q];return C(x
 
 const EX1=[
 {n:'Chest Press',s:'3×10',up:'Spingi · espira',mus:['Pettorali','Deltoide anteriore','Tricipiti'],
- mac:'Macchina seduta con schienale verticale e due maniglie davanti al petto, collegate a leve. Di lato c\'è il pacco pesi con il perno per scegliere il carico; spesso un pedale aiuta a portare avanti le maniglie per partire.',
+ mac:'Macchina seduta con schienale verticale e due maniglie davanti al petto, collegate a leve. Il peso si carica con i dischi, uguali sui due lati; spesso un pedale aiuta a portare avanti le maniglie per partire.',
  st:['Regola il sedile: le maniglie devono stare all\'altezza di metà petto.','Schiena e testa appoggiate, piedi a terra, scapole strette indietro e in basso.','Spingi in avanti espirando fino a braccia quasi tese, senza bloccare i gomiti.','Torna indietro lentamente (2–3 secondi) finché le mani arrivano vicino al petto.'],
- er:['Staccare la schiena o alzare le spalle verso le orecchie.','Gomiti larghi a 90° dal busto: tienili a circa 45–60°.','Far sbattere il pacco pesi tra una ripetizione e l\'altra.'],
+ er:['Staccare la schiena o alzare le spalle verso le orecchie.','Gomiti larghi a 90° dal busto: tienili a circa 45–60°.','Far sbattere i pesi tra una ripetizione e l\'altra.'],
  k:[{h:[160,110],n:[166,131],e:[140,162],w:[193,148],...legs},{h:[160,110],n:[166,131],e:[205,141],w:[246,139],...legs}],
  m:()=>seat()+back(150,206,147,96)+L(128,276,128,42,8,S)+L(128,44,214,52,8,S)+C(214,52,7,S),
  d:(P,t)=>L(214,52,P.w[0],P.w[1],7,S)+grip(P.w)+stack(312,t),

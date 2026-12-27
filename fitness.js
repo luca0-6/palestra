@@ -46,7 +46,7 @@ function incolla(testo) {
   if (!b.length) return { errore: 'vuoto' };
   const tutti = gruppi(b), giorni = [], usati = new Set();
   for (const k of Object.keys(D.st.sess).sort()) {
-    const s = D.st.sess[k], ore = Object.values(s.s).flat().filter(z => z && z.t).map(z => z.t);
+    const s = D.st.sess[k], ore = Object.values(D.tutte(s)).flat().filter(z => z && z.t).map(z => z.t);
     let g = [];
     if (ore.length) { const da = Math.min(...ore) - MARGINE, a = Math.max(...ore) + MARGINE; g = tutti.filter(x => termine(x) >= da && inizio(x) <= a); }
     if (!g.length) g = tutti.filter(x => D.iso(new Date(inizio(x))) === k && !usati.has(x)).sort((x, y) => termine(y) - inizio(y) - termine(x) + inizio(x)).slice(0, 1);
