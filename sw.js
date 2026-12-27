@@ -1,5 +1,5 @@
 /* Copia dell'app sul telefono, per usarla senza rete. A ogni modifica dei file va cambiata VERSIONE. */
-const VERSIONE = 'palestra-7';
+const VERSIONE = 'palestra-8';
 const FILE = ['./', 'app.css', 'app.js', 'dati.js', 'esercizi.js', 'fitness.js', 'media.js', 'ponte.js', 'manifest.webmanifest',
   'font/barlow-latin-400-normal.woff2', 'font/barlow-latin-500-normal.woff2', 'font/barlow-latin-600-normal.woff2',
   'font/barlow-condensed-latin-600-normal.woff2', 'font/barlow-condensed-latin-700-normal.woff2',

@@ -18,6 +18,10 @@ const SIDE=[['n','p',20],['p','k','a','f',14],['n','e','w',12]];
 const mirror=o=>{const r={...o};for(const k in o)if(k.endsWith('L'))r[k.slice(0,-1)+'R']=[400-o[k][0],o[k][1]];return r};
 const legs={p:[175,203],k:[222,202],a:[226,256],f:[242,259]};
 
+/* Macchinario unico per alzate laterali e standing chest, visto da dietro: due dischi all'altezza delle spalle con le braccia. */
+const doppiaM=()=>L(150,60,150,276,10,S)+L(250,60,250,276,10,S)+L(150,60,250,60,10,S)+R(184,70,32,206,CU,4)+R(140,268,120,9,CU,3);
+const doppiaD=P=>[['L',176],['R',224]].map(([q,x])=>{const w=P['w'+q];return C(x,104,17,CU)+C(x,104,7,S)+L(x,104,w[0],w[1],7,S)+C(w[0],w[1],11,'#111316')}).join('');
+
 const EX1=[
 {n:'Chest Press',s:'3×10',up:'Spingi · espira',mus:['Pettorali','Deltoide anteriore','Tricipiti'],
  mac:'Macchina seduta con schienale verticale e due maniglie davanti al petto, collegate a leve. Di lato c\'è il pacco pesi con il perno per scegliere il carico; spesso un pedale aiuta a portare avanti le maniglie per partire.',
@@ -68,12 +72,12 @@ const EX1=[
  d:(P,t)=>L(298,258,P.w[0],P.w[1],2.5,CAB)+rope(P.w)+stack(312,t),
  g:P=>[mid(P.e,P.w)]},
 {n:'Alzate Laterali Standing',s:'2×15',up:'Solleva fino alle spalle',front:1,view:'Vista da dietro',yt:'standing lateral raise machine esecuzione',mus:['Deltoide laterale'],
- mac:'Macchina in piedi con pedana, cuscino per il petto e due braccia che si aprono di lato. Il peso si carica con i dischi: meglio partire leggeri.',
- st:['In piedi sulla pedana, petto appoggiato al cuscino, ginocchia morbide.','Se la pedana è regolabile, mettila in modo che le spalle siano all\'altezza dei perni delle braccia.','Impugna le maniglie ai fianchi, gomiti leggermente piegati e fermi.','Solleva di lato fino all\'altezza delle spalle, guidando con i gomiti.','Scendi in 2–3 secondi, senza far sbattere i pesi.'],
- er:['Salire oltre le spalle o alzare il trapezio.','Staccare il petto dal cuscino per darsi lo slancio.'],
+ mac:'Macchina in piedi con pedana e due braccia con maniglie, collegate a dischi all\'altezza delle spalle. È la stessa della Standing Chest. Il peso si sceglie dal pacco pesi: parti leggero.',
+ st:['Sali sulla pedana, rivolto verso la macchina, ginocchia morbide.','Impugna le maniglie davanti alle cosce, gomiti leggermente piegati e fermi.','Apri le braccia di lato fino all\'altezza delle spalle, guidando con i gomiti.','Scendi in 2–3 secondi, senza far sbattere i pesi.'],
+ er:['Salire oltre le spalle o alzare il trapezio.','Dondolare con il busto per darsi lo slancio.'],
  k:[mirror({h:[200,80],n:[200,100],sL:[178,108],eL:[175,146],wL:[173,182],pL:[189,180],kL:[187,223],aL:[185,266],p:[200,180]}),mirror({h:[200,80],n:[200,100],sL:[178,108],eL:[142,112],wL:[106,116],pL:[189,180],kL:[187,223],aL:[185,266],p:[200,180]})],
- m:()=>L(200,56,200,276,14,S)+L(150,276,186,110,7,S)+L(250,276,214,110,7,S)+L(170,104,230,104,10,S)+R(180,116,40,40,CU,8)+R(140,268,120,9,CU,3),
- d:P=>[['L',172],['R',228]].map(([q,x])=>{const w=P['w'+q];return L(x,104,w[0],w[1],8,'#b3262e')+C(x,104,7,S)+C(w[0],w[1],12,'#111316')+C(w[0],w[1],5,'#8f949b')}).join(''),
+ m:doppiaM,
+ d:doppiaD,
  g:P=>[P.sL,P.sR]},
 {n:'Leg Extension',s:'2×12',up:'Estendi · contrai 1s',mus:['Quadricipiti'],
  mac:'Seduta con schienale regolabile e un rullo imbottito davanti alle caviglie. Ai lati del sedile ci sono le maniglie per tenerti fermo.',
@@ -148,14 +152,14 @@ const EX2=[
  m:()=>L(91,40,253,272,9,S)+L(91,40,91,276,8,S)+L(80,276,300,276,6,S)+L(243,262,293,227,9,'#8f949b')+L(290,231,290,274,7,S),
  d:P=>{const q=(d,o)=>al(P.p,d,o),b=q(-10,17),c=q(112,17),m=q(40,30),s=q(97,-8);return L(b[0],b[1],c[0],c[1],13,CU)+C(m[0],m[1],23,'#111316')+C(m[0],m[1],18,'#30353b')+C(m[0],m[1],5,'#8f949b')+L(q(96,16)[0],q(96,16)[1],s[0],s[1],12,'#59616b')},
  g:P=>[mid(P.p,P.k,0,0)]},
-{n:'Standing Chest',s:'2×12',up:'Spingi · espira',mus:['Pettorali','Deltoide anteriore','Tricipiti'],yt:'standing chest press machine esecuzione',
- mac:'Chest press da fare in piedi: due maniglie all\'altezza del petto collegate a leve, con un appoggio per la schiena su alcuni modelli. Lavorano di più anche gli addominali, che devono tenerti fermo.',
- st:['Regola le maniglie, se possibile, all\'altezza di metà petto.','In piedi, un piede leggermente avanti, addome e glutei contratti, scapole indietro.','Spingi in avanti fino a braccia quasi tese, senza bloccare i gomiti.','Torna indietro in 2–3 secondi fino a sentire il petto allungarsi.'],
- er:['Inarcare la schiena quando spingi.','Spingere con il peso del corpo invece che con il petto.','Alzare le spalle verso le orecchie.'],
- k:t=>{const n=[172,106],w=mixp([200,126],[252,116],t);return{h:[170,85],n,p:[172,178],k:[178,222],a:[172,266],f:[188,269],w,e:ik(n,w,42,43,1)}},
- m:()=>L(132,34,132,276,9,S)+L(132,36,226,46,8,S)+C(226,46,7,S)+R(146,92,13,92,CU,6)+L(132,130,148,130,6,S)+L(108,276,250,276,5,S)+L(172,180,200,222,13,DIM)+L(200,222,206,264,13,DIM)+L(206,266,222,269,10,'#1d2024'),
- d:(P,t)=>L(226,46,P.w[0],P.w[1],7,S)+grip(P.w)+stack(312,t),
- g:P=>[[184,116]]},
+{n:'Standing Chest',s:'2×12',front:1,view:'Vista da dietro',up:'Chiudi · espira',mus:['Pettorali','Deltoide anteriore'],yt:'chiusure ai cavi alti pettorali in piedi esecuzione',
+ mac:'La stessa macchina delle alzate laterali, con le braccia che partono aperte in alto. Le maniglie si chiudono davanti alla pancia.',
+ st:['Regola le braccia in alto e sali sulla pedana, rivolto verso la macchina, un piede leggermente avanti.','Parti con le braccia aperte all\'altezza delle spalle, gomiti appena piegati, busto poco inclinato in avanti.','Chiudi le braccia verso il basso, fino a unire le mani davanti alla pancia.','Riapri in 2–3 secondi, fino a sentire il petto allungarsi.'],
+ er:['Piegare e stendere i gomiti come in una spinta.','Usare il peso del corpo invece del petto.','Alzare le spalle verso le orecchie.'],
+ k:[mirror({h:[200,80],n:[200,100],sL:[178,108],eL:[142,112],wL:[106,116],pL:[189,180],kL:[187,223],aL:[185,266],p:[200,180]}),mirror({h:[200,80],n:[200,100],sL:[178,108],eL:[166,142],wL:[193,164],pL:[189,180],kL:[187,223],aL:[185,266],p:[200,180]})],
+ m:doppiaM,
+ d:doppiaD,
+ g:()=>[[189,122],[211,122]]},
 {n:'Pectoral Machine',s:'2×12',view:'Vista dall\'alto',up:'Chiudi · espira',mus:['Pettorali','Deltoide anteriore'],
  mac:'Seduta con schienale e due bracci che si aprono ai lati, con maniglie o cuscini per gli avambracci. Il movimento è un abbraccio.',
  st:['Regola il sedile: maniglie e gomiti all\'altezza del petto, poco sotto le spalle.','Schiena appoggiata, petto in fuori, gomiti appena piegati.','Chiudi le braccia davanti a te come in un abbraccio e stringi 1 secondo.','Riapri lentamente finché senti il petto allungarsi, senza dolore alla spalla.'],
