@@ -1,6 +1,6 @@
 /* Archivio dell'app: tutto resta sul dispositivo.
    sess[data] = { g: giorno della scheda, m: momento, u: ultimo aggiornamento, auto, s: { esercizio: [ {kg, r, t} | null ] }, f }
-   f = dati di Fitness: { da, a, bpm, max, kcal }, solo se incollati.
+   f = dati di Fitness: { da, a, bpm, max, kcal, medie: true se max è la media più alta di 5 minuti }, solo se incollati.
    noti[esercizio] = kg conosciuti ma senza data (dalle versioni precedenti). */
 window.DATI = (() => {
 const { LIB, GIORNI, slug } = window.ESERCIZI;
@@ -18,6 +18,7 @@ const oggetto = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
 /* Ogni dato che entra, dal telefono o da una copia, passa da qui: ciò che non è valido viene scartato. */
 const pulisciFit = x => {
   const f = { da: numero(x.da, 1e14), a: numero(x.a, 1e14), bpm: numero(x.bpm, 240), max: numero(x.max, 240), kcal: numero(x.kcal, 20000) };
+  if (x.medie) f.medie = true;
   return f.da && f.a > f.da && f.bpm && f.max ? f : null;
 };
 const pulisciSess = x => {

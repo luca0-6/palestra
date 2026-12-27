@@ -245,7 +245,7 @@ $('e-reset').onclick = () => { const d = day, p = D.st.prog[d]; if (!p) { avviso
 /* ---------- Fitness ---------- */
 const orario = t => new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }), minuti = f => Math.round((f.a - f.da) / 60e3);
 const fitness = f => `<div class="lab">Fitness${f ? `, dalle ${orario(f.da)} alle ${orario(f.a)}` : ''}</div>`
-  + (f ? `<div class="fit"><span><b>${minuti(f)} min</b>durata</span><span><b>${f.kcal === null ? '–' : f.kcal + ' kcal'}</b>calorie attive</span><span><b>${f.bpm}</b>battito medio</span><span><b>${f.max}</b>battito massimo</span></div>` : '')
+  + (f ? `<div class="fit"><span><b>${minuti(f)} min</b>${f.medie ? 'durata circa' : 'durata'}</span><span><b>${f.kcal === null ? '–' : f.kcal + ' kcal'}</b>calorie attive</span><span><b>${f.bpm}</b>battito medio</span><span><b>${f.max}</b>${f.medie ? 'picco (media 5 min)' : 'battito massimo'}</span></div>` : '')
   + `<div class="row"><button data-a="fit">${f ? 'Aggiorna da Fitness' : 'Incolla da Fitness'}</button>${f ? '<button data-a="nofit">Togli questi dati</button>' : ''}</div>`;
 function daFitness(testo) {
   const r = window.FITNESS.incolla(testo), elenca = a => a.map(k => fmt(k, CORTA)).join(', ');
@@ -352,7 +352,7 @@ $('x-f').onchange = async e => { const f = e.target.files[0]; e.target.value = '
 
 /* ---------- Progressi ---------- */
 let scelto = '';
-const conFitness = () => { const k = Object.keys(D.st.sess).filter(q => D.st.sess[q].f).sort().reverse(); return k.length ? '<h3 style="font-size:24px;margin-top:28px">Allenamenti con Fitness</h3><div class="log">' + k.slice(0, 30).map(q => { const f = D.st.sess[q].f; return `<div><b>${fmt(q, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${minuti(f)} min${f.kcal === null ? '' : ` · ${f.kcal} kcal`} · battito ${f.bpm}, max ${f.max}</span></div>`; }).join('') + '</div>' : ''; };
+const conFitness = () => { const k = Object.keys(D.st.sess).filter(q => D.st.sess[q].f).sort().reverse(); return k.length ? '<h3 style="font-size:24px;margin-top:28px">Allenamenti con Fitness</h3><div class="log">' + k.slice(0, 30).map(q => { const f = D.st.sess[q].f; return `<div><b>${fmt(q, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${minuti(f)} min${f.kcal === null ? '' : ` · ${f.kcal} kcal`} · battito ${f.bpm}, ${f.medie ? 'picco' : 'max'} ${f.max}</span></div>`; }).join('') + '</div>' : ''; };
 function progressi() {
   const ids = [...new Set(Object.values(D.st.sess).flatMap(x => Object.keys(x.s)))].map(D.info).sort((a, b) => a.n.localeCompare(b.n, 'it'));
   $('p-sel').hidden = !ids.length;

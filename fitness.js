@@ -2,7 +2,7 @@
    Una pagina web non può leggere Salute da sola, quindi il testo si incolla nell'app.
    Forma: BATTITO, una riga per valore, ORE, una data per riga; poi CALORIE e di nuovo ORE. */
 window.FITNESS = (() => {
-const D = window.DATI, MIN = 60e3, PAUSA = 10 * MIN, MARGINE = 5 * MIN;
+const D = window.DATI, MIN = 60e3, PAUSA = 20 * MIN, MARGINE = 5 * MIN;
 const MESI = { gen: 0, jan: 0, feb: 1, mar: 2, apr: 3, mag: 4, may: 4, giu: 5, jun: 5, lug: 6, jul: 6, ago: 7, aug: 7, set: 8, sep: 8, ott: 9, oct: 9, nov: 10, dic: 11, dec: 11 };
 
 /* Le date arrivano come le scrive l'iPhone: "27 dic 2026, 11:43", "27/12/2026, 11:43" oppure ISO. */
@@ -53,8 +53,12 @@ function incolla(testo) {
     const q = g.flat().sort((x, y) => x.t - y.t);
     if (!q.length || termine(q) - inizio(q) < 5 * MIN) continue;
     g.forEach(x => usati.add(x));
-    const da = inizio(q), a = termine(q), c = calorie.filter(x => x.t >= da - 2 * MIN && x.t <= a + 2 * MIN), v = q.map(x => x.v);
+    /* Salute può dare medie di circa 5 minuti invece delle singole misure: l'ultima finisce dopo il suo orario
+       (si conta mezzo intervallo) e il battito massimo vero non si può conoscere. */
+    const salti = q.slice(1).map((x, i) => x.t - q[i].t).sort((x, y) => x - y), passo = salti[salti.length >> 1], medie = passo >= 3 * MIN;
+    const da = inizio(q), a = termine(q) + (medie ? Math.round(Math.min(passo, PAUSA) / 2) : 0), c = calorie.filter(x => x.t >= da - 2 * MIN && x.t <= a + 2 * MIN), v = q.map(x => x.v);
     const f = { da, a, bpm: Math.round(v.reduce((x, y) => x + y, 0) / v.length), max: Math.round(Math.max(...v)), kcal: c.length ? Math.round(c.reduce((x, y) => x + y.v, 0)) : null };
+    if (medie) f.medie = true;
     /* il comando può aver tagliato il giorno più vecchio: non si sostituisce un dato più completo */
     if (s.f && s.f.a - s.f.da > a - da + MIN) continue;
     s.f = f; giorni.push(k);
