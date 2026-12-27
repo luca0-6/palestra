@@ -5,7 +5,7 @@
    Esempio: 'chest-press': { video: 1, foto: 1 } */
 window.MEDIA = {
   'adduttori': { video: 1 },
-  'alzate-laterali-standing': { video: 1 },
+  'alzate-laterali-standing': { video: 2 },
   'calf-in-piedi': { video: 1 },
   'chest-press': { video: 1 },
   'crunch-al-cavo-alto': { video: 1 },
