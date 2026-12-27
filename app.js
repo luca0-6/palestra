@@ -155,10 +155,12 @@ function serie() {
   if (x.assistito) t += ' Qui più kg significano più aiuto.';
   $('hint').textContent = t; $('hint').className = 'hint' + (su ? ' up' : '');
 }
+/* Nell'elenco solo il peso: le ripetizioni si confonderebbero con quelle previste, scritte accanto al nome. */
+const soloKg = a => { const kg = [...new Set(a.map(z => z.kg).filter(q => q !== null))]; return kg.length ? kg.map(it).join(' / ') + ' kg' : ''; };
 function elenco() {
   const l = D.scheda(day), k = D.corrente();
   $('ch').textContent = `Esercizi del giorno ${day + 1}`;
-  $('list').innerHTML = l.map((e, i) => { const n = nSerie(e.id, k), x = D.info(e.id), u = D.storia(e.id)[0], prima = u ? testoSerie(u.serie) : D.st.noti[e.id] !== undefined ? it(D.st.noti[e.id]) + ' kg' : '', kg = n ? 'Oggi: ' + testoSerie(fatteDi(e.id, k).filter(Boolean)) : prima && 'Ultima volta: ' + prima;
+  $('list').innerHTML = l.map((e, i) => { const n = nSerie(e.id, k), x = D.info(e.id), u = D.storia(e.id)[0], prima = u ? soloKg(u.serie) : D.st.noti[e.id] !== undefined ? it(D.st.noti[e.id]) + ' kg' : '', fatto = n ? soloKg(fatteDi(e.id, k).filter(Boolean)) : '', kg = n ? fatto && 'Oggi: ' + fatto : prima && 'Ultima volta: ' + prima;
     return `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><b>${i + 1}</b><span>${esc(x.n)}<small> · ${e.serie}×${e.reps}</small><small class="w">${esc(kg)}</small></span>${n ? `<em class="${n >= e.serie ? 'ok' : ''}">${n >= e.serie ? 'Fatto' : n + ' di ' + e.serie}</em>` : ''}</button>`; }).join('');
   const s = D.st.sess[k], fatti = l.filter(e => nSerie(e.id, k) >= e.serie).length;
   $('t-sub').textContent = s && (fatti || !s.g || s.g === day + 1) && Object.keys(D.tutte(s)).length ? `Oggi: ${fatti} di ${l.length} esercizi completati.` : 'Segna ogni serie: recupero e diario partono da soli.';
