@@ -126,9 +126,16 @@ function proposta(id, j) {
   if (kg === undefined) { const n = scorsa && scorsa.kg !== null ? scorsa.kg : D.st.noti[id]; kg = n === undefined ? '' : it(n); }
   return { kg, r: b.r !== undefined ? b.r : String(scorsa && scorsa.r ? scorsa.r : v.reps) };
 }
-const testoSerie = a => { const kg = a.map(z => z.kg), r = a.map(z => z.r);
-  if (r.every(q => q === null)) return kg[0] === null ? '' : it(Math.max(...kg)) + ' kg';
-  return a.map(z => (z.kg === null ? '' : it(z.kg) + ' kg × ') + (z.r === null ? '?' : z.r)).join(', '); };
+/* "27 kg, 2×15"; con ripetizioni diverse "27 kg, 1×15 + 1×12"; con pesi diversi "25 kg, 1×15 · 27 kg, 1×12". */
+const testoSerie = a => {
+  if (a.every(z => z.r === null)) { const kg = a.map(z => z.kg).filter(q => q !== null); return kg.length ? it(Math.max(...kg)) + ' kg' : ''; }
+  const pesi = [];
+  for (const z of a) {
+    let p = pesi[pesi.length - 1]; if (!p || p.kg !== z.kg) pesi.push(p = { kg: z.kg, rip: [] });
+    const u = p.rip[p.rip.length - 1]; if (u && u.r === z.r) u.n++; else p.rip.push({ r: z.r, n: 1 });
+  }
+  return pesi.map(p => (p.kg === null ? '' : it(p.kg) + ' kg, ') + p.rip.map(q => `${q.n}×${q.r === null ? '?' : q.r}`).join(' + ')).join(' · ');
+};
 
 function serie() {
   const v = voce(), x = es(), k = D.corrente(), fatte = fatteDi(v.id, k), n = Math.min(12, Math.max(v.serie, fatte.length) + extra), nokg = x.free ? ' nokg' : '';
@@ -151,7 +158,7 @@ function serie() {
 function elenco() {
   const l = D.scheda(day), k = D.corrente();
   $('ch').textContent = `Esercizi del giorno ${day + 1}`;
-  $('list').innerHTML = l.map((e, i) => { const n = nSerie(e.id, k), x = D.info(e.id), u = D.storia(e.id)[0], kg = u ? testoSerie(u.serie) : D.st.noti[e.id] !== undefined ? it(D.st.noti[e.id]) + ' kg' : '';
+  $('list').innerHTML = l.map((e, i) => { const n = nSerie(e.id, k), x = D.info(e.id), u = D.storia(e.id)[0], prima = u ? testoSerie(u.serie) : D.st.noti[e.id] !== undefined ? it(D.st.noti[e.id]) + ' kg' : '', kg = n ? 'Oggi: ' + testoSerie(fatteDi(e.id, k).filter(Boolean)) : prima && 'Ultima volta: ' + prima;
     return `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><b>${i + 1}</b><span>${esc(x.n)}<small> · ${e.serie}×${e.reps}</small><small class="w">${esc(kg)}</small></span>${n ? `<em class="${n >= e.serie ? 'ok' : ''}">${n >= e.serie ? 'Fatto' : n + ' di ' + e.serie}</em>` : ''}</button>`; }).join('');
   const s = D.st.sess[k], fatti = l.filter(e => nSerie(e.id, k) >= e.serie).length;
   $('t-sub').textContent = s && (fatti || !s.g || s.g === day + 1) && Object.keys(D.tutte(s)).length ? `Oggi: ${fatti} di ${l.length} esercizi completati.` : 'Segna ogni serie: recupero e diario partono da soli.';
