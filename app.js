@@ -443,6 +443,16 @@ W.aggiorna();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 /* ---------- Uso senza rete e aggiornamenti ---------- */
+/* Scarica i video in sottofondo, uno alla volta, così in palestra si vedono anche senza rete. */
+async function scarica() {
+  if (!navigator.serviceWorker.controller || (navigator.connection && navigator.connection.saveData)) return;
+  try {
+    for (const id in window.MEDIA) for (const [t, est] of [['video', 'mp4'], ['foto', 'jpg']]) {
+      const n = window.MEDIA[id][t], u = `media/${id}.${est}?v=${n}`;
+      if (n && !(await caches.match(u))) await (await fetch(u)).arrayBuffer();
+    }
+  } catch (_) { /* senza rete: si riprova alla prossima apertura */ }
+}
 /* Sul computer di sviluppo la copia resta spenta, altrimenti le modifiche non si vedrebbero. Per provarla: aggiungi ?sw all'indirizzo. */
 const sviluppo = ['localhost', '127.0.0.1'].includes(location.hostname) && !location.search.includes('sw');
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !sviluppo) {
@@ -453,6 +463,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !sviluppo) 
     if (reg.waiting && navigator.serviceWorker.controller) pronta(reg.waiting);
     reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) pronta(w); }); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    navigator.serviceWorker.ready.then(() => setTimeout(scarica, 4000));
   }).catch(() => {});
 }
 })();
