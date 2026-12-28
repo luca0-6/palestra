@@ -8,6 +8,8 @@ const piu = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), 
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const installata = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
+$('fit-go').hidden = !/iPhone/.test(navigator.userAgent);   /* Comandi Rapidi e Fitness: solo sull'iPhone */
+
 /* ---------- Avvisi ---------- */
 let avvisoT, avvisoF = null;
 const avviso = (t, f, l, resta) => {

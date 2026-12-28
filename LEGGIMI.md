@@ -43,6 +43,10 @@ Una pagina web non può leggere Salute, quindi lo fa un comando rapido, che copi
 3. **Testo**, con una riga per ogni voce: `BATTITO`, *Valore* della prima ricerca, `ORE`, *Data di inizio* della prima, `CALORIE`, *Valore* della seconda, `ORE`, *Data di inizio* della seconda.
 4. **Copia negli appunti**.
 
+## Avviare Fitness
+
+Il pulsante **Avvia Fitness** (sezione Allenamento, visibile solo su iPhone) lancia il comando rapido **Allenamento Muscoli**, che inizia l'allenamento in Fitness. Il nome deve restare identico: se rinomini il comando, cambia anche il link `fit-go` in `index.html`.
+
 ## Video degli esercizi e foto dei macchinari
 
 1. Metti il file in `media/`, con il codice dell'esercizio come nome: `media/chest-press.mp4` o `media/chest-press.jpg`. Video MP4 H.264, 960x720, senza audio, circa 1 MB.
@@ -65,4 +69,4 @@ Il repository è pubblico: niente altre persone riconoscibili e niente posizione
 | `sw.js` | uso senza rete |
 | `manifest.webmanifest`, `icone/`, `font/` | nome, icone e caratteri |
 
-Quando pubblichi una modifica, cambia anche `VERSIONE` in `sw.js` (per esempio `palestra-12`), altrimenti il telefono continua a usare la versione vecchia.
+Quando pubblichi una modifica, cambia anche `VERSIONE` in `sw.js` (per esempio `palestra-13`), altrimenti il telefono continua a usare la versione vecchia.

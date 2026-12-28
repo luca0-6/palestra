@@ -75,6 +75,8 @@ header p{margin:8px 0 0;color:#b9bcc2;max-width:68ch}header p b{color:var(--acc)
 .days{display:flex;gap:8px;margin-top:16px}
 .days button{border-color:#4a4f56;background:none;color:#f2efe8;height:48px;flex:0 1 110px;padding:0 6px;font:700 21px "Barlow Condensed",Barlow,sans-serif}
 .days button[aria-pressed=true]{background:#f2efe8;border-color:#f2efe8;color:#16181b}
+.avvia{display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-top:12px;padding:0 20px;border-radius:10px;background:var(--acc);color:#16181b;font-size:17px;text-decoration:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.avvia:active{opacity:.7}
 .player{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:880px){.player{grid-template-columns:minmax(0,1fr)}}
 .screen{background:#1b1e22;border-radius:14px;overflow:hidden;touch-action:pan-y pinch-zoom}
