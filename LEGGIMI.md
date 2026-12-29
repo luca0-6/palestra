@@ -69,4 +69,4 @@ Il repository è pubblico: niente altre persone riconoscibili e niente posizione
 | `sw.js` | uso senza rete |
 | `manifest.webmanifest`, `icone/`, `font/` | nome, icone e caratteri |
 
-Quando pubblichi una modifica, cambia anche `VERSIONE` in `sw.js` (per esempio `palestra-13`), altrimenti il telefono continua a usare la versione vecchia.
+Quando pubblichi una modifica, cambia anche `VERSIONE` in `sw.js` (per esempio `palestra-14`), altrimenti il telefono continua a usare la versione vecchia.

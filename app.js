@@ -128,15 +128,14 @@ function proposta(id, j) {
   if (kg === undefined) { const n = scorsa && scorsa.kg !== null ? scorsa.kg : D.st.noti[id]; kg = n === undefined ? '' : it(n); }
   return { kg, r: b.r !== undefined ? b.r : String(scorsa && scorsa.r ? scorsa.r : v.reps) };
 }
-/* "27 kg, 2×15"; con ripetizioni diverse "27 kg, 1×15 + 1×12"; con pesi diversi "25 kg, 1×15 · 27 kg, 1×12". */
+/* Tutte le serie in una voce sola: "27 kg, 2×15"; con pesi diversi "25 / 27 kg, 2×15"; con ripetizioni diverse "27 kg, 1×15 + 1×12". */
 const testoSerie = a => {
-  if (a.every(z => z.r === null)) { const kg = a.map(z => z.kg).filter(q => q !== null); return kg.length ? it(Math.max(...kg)) + ' kg' : ''; }
-  const pesi = [];
-  for (const z of a) {
-    let p = pesi[pesi.length - 1]; if (!p || p.kg !== z.kg) pesi.push(p = { kg: z.kg, rip: [] });
-    const u = p.rip[p.rip.length - 1]; if (u && u.r === z.r) u.n++; else p.rip.push({ r: z.r, n: 1 });
-  }
-  return pesi.map(p => (p.kg === null ? '' : it(p.kg) + ' kg, ') + p.rip.map(q => `${q.n}×${q.r === null ? '?' : q.r}`).join(' + ')).join(' · ');
+  const kg = a.map(z => z.kg).filter(q => q !== null);
+  if (a.every(z => z.r === null)) return kg.length ? it(Math.max(...kg)) + ' kg' : '';
+  const rip = [];
+  for (const z of a) { const u = rip[rip.length - 1]; if (u && u.r === z.r) u.n++; else rip.push({ r: z.r, n: 1 }); }
+  const pesi = kg.filter((q, i) => q !== kg[i - 1]).map(it).join(' / ');
+  return (pesi && pesi + ' kg, ') + rip.map(q => `${q.n}×${q.r === null ? '?' : q.r}`).join(' + ');
 };
 
 function serie() {
