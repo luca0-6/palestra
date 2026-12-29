@@ -45,7 +45,7 @@ Una pagina web non può leggere Salute, quindi lo fa un comando rapido, che copi
 
 ## Avviare Fitness
 
-Il pulsante **Avvia Fitness** (sezione Allenamento, visibile solo su iPhone) lancia il comando rapido **Allenamento Muscoli**, che inizia l'allenamento in Fitness. Il nome deve restare identico: se rinomini il comando, cambia anche il link `fit-go` in `index.html`.
+Il pulsante **Avvia Fitness** (sezione Allenamento, visibile solo su iPhone) lancia il comando rapido **Allenamento Muscoli**, che apre Fitness con l'azione **Apri vista > Anelli di Attività**; da lì si tocca **Allenamento**. L'azione che inizia direttamente l'allenamento dà errore su iPhone senza Apple Watch. Il nome deve restare identico: se rinomini il comando, cambia anche il link `fit-go` in `index.html`.
 
 ## Video degli esercizi e foto dei macchinari
 
